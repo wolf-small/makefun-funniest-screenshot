@@ -16,8 +16,13 @@ def main() -> int:
     dst = os.path.join(out_dir, "entry.png")
     with open(src, "rb") as f:
         data = f.read()
+    # Guard the gate's limits (whole PNG, <=1 MiB) before writing anything.
+    if not data.startswith(b"\x89PNG\r\n\x1a\n") or len(data) > 1_048_576:
+        return 1
     with open(dst, "wb") as f:
         f.write(data)
+        f.flush()
+        os.fsync(f.fileno())
     os.chmod(dst, 0o644)
     return 0
 
